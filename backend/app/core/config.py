@@ -1,0 +1,26 @@
+from typing import Literal
+
+from pydantic import PostgresDsn, computed_field
+from pydantic_settings import BaseSettings
+
+
+class Settings(BaseSettings):
+    ENV: Literal["development", "testing", "production"] = "development"
+    PSQL_USER: str = "user"
+    PSQL_PASSWORD: str = "password"
+    PSQL_HOST: str = "127.0.0.1"
+    PSQL_PORT: int = 5432
+
+    @computed_field
+    @property
+    def SQLALCHEMY_DATABASE_URI(self) -> PostgresDsn:
+        return PostgresDsn.build(
+            scheme="postgresql+asyncpg",
+            username=self.PSQL_USER,
+            password=self.PSQL_PASSWORD,
+            host=self.PSQL_HOST,
+            port=self.PSQL_PORT,
+        )
+
+
+settings = Settings()
