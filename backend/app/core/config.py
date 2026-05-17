@@ -5,12 +5,17 @@ from pydantic_settings import BaseSettings
 
 
 class Settings(BaseSettings):
+    # Postgres
     ENV: Literal["development", "testing", "production"] = "development"
     PSQL_USER: str = "sysd"
     PSQL_PASSWORD: str = "sysd"
     PSQL_DB: str = "sysdesign"
     PSQL_HOST: str = "127.0.0.1"
     PSQL_PORT: int = 5432
+
+    # Redis
+    REDIS_HOST: str = "127.0.0.1"
+    REDIS_PORT: int = 6379
 
     @computed_field
     @property

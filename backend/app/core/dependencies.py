@@ -1,32 +1,39 @@
 from fastapi import Depends
 from pwdlib.hashers.argon2 import Argon2Hasher
 from pwdlib.hashers.bcrypt import BcryptHasher
-from sqlalchemy.ext.asyncio import AsyncSession
+from redis.asyncio import Redis
+from sqlmodel.ext.asyncio.session import AsyncSession
 
 from app.core.database import get_db
 from app.services.auth_service import PasswordHash, AuthService
 from app.services.user_service import UserService
+from core.database import get_redis_db
 from services.product_service import ProductService
 
 
-def get_auth_service() -> AuthService:
+def get_auth_service(
+    session: AsyncSession = Depends(get_db),
+    redis_session: Redis = Depends(get_redis_db),
+) -> AuthService:
     hasher = PasswordHash(
         (
             Argon2Hasher(),
             BcryptHasher(),
         )
     )
-    return AuthService(hasher=hasher)
+    return AuthService(hasher=hasher, session=session, redis_session=redis_session)
 
 
 def get_user_service(
     session: AsyncSession = Depends(get_db),
+redis_session: Redis = Depends(get_redis_db),
     auth_service: AuthService = Depends(get_auth_service),
 ) -> UserService:
-    return UserService(session=session, auth_service=auth_service)
+    return UserService(session=session, redis_session=redis_session, auth_service=auth_service)
 
 
 def get_product_service(
     session: AsyncSession = Depends(get_db),
+redis_session: Redis = Depends(get_redis_db),
 ) -> ProductService:
-    return ProductService(session=session)
+    return ProductService(session=session, redis_session=redis_session)

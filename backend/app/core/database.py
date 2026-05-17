@@ -1,6 +1,8 @@
 from typing import AsyncGenerator, TypeVar
 
-from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
+from redis.asyncio import Redis
+from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
+from sqlmodel.ext.asyncio.session import AsyncSession
 
 from app.core.config import settings
 
@@ -11,6 +13,8 @@ async_session_factory = async_sessionmaker(
     expire_on_commit=False,
 )
 
+redis = Redis(host=settings.REDIS_HOST, port=settings.REDIS_PORT)
+
 
 async def get_db() -> AsyncGenerator[AsyncSession, None]:
     async with async_session_factory() as session:
@@ -20,3 +24,7 @@ async def get_db() -> AsyncGenerator[AsyncSession, None]:
         except Exception:
             await session.rollback()
             raise
+
+
+async def get_redis_db() -> Redis:
+    return redis
