@@ -11,14 +11,6 @@ async_session_factory = async_sessionmaker(
     expire_on_commit=False,
 )
 
-T = TypeVar("T")
-
-
-async def persist(session: AsyncSession, instance: T) -> T:
-    session.add(instance)
-    await session.flush()
-    return instance
-
 
 async def get_db() -> AsyncGenerator[AsyncSession, None]:
     async with async_session_factory() as session:
@@ -28,4 +20,3 @@ async def get_db() -> AsyncGenerator[AsyncSession, None]:
         except Exception:
             await session.rollback()
             raise
-
