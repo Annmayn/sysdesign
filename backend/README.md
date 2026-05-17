@@ -54,3 +54,6 @@ app/
 
 All the wiring of services is done in `dependencies.py`
 Service files (with suffix `_service.py`) should never use Depends, they add everything they need in the init, which is then wired together in `dependencies.py`
+When a new model is defined, make sure to import it inside `backend/app/models/__init__.py`, then import it in `app.migrations.env.py`
+Running auto-migrations: `alembic revision --autogenerate -m "message"`
+Running migration: `alembic upgrade head`

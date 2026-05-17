@@ -6,8 +6,9 @@ from pydantic_settings import BaseSettings
 
 class Settings(BaseSettings):
     ENV: Literal["development", "testing", "production"] = "development"
-    PSQL_USER: str = "user"
-    PSQL_PASSWORD: str = "password"
+    PSQL_USER: str = "sysd"
+    PSQL_PASSWORD: str = "sysd"
+    PSQL_DB: str = "sysdesign"
     PSQL_HOST: str = "127.0.0.1"
     PSQL_PORT: int = 5432
 
@@ -20,6 +21,7 @@ class Settings(BaseSettings):
             password=self.PSQL_PASSWORD,
             host=self.PSQL_HOST,
             port=self.PSQL_PORT,
+            path=self.PSQL_DB
         )
 
 

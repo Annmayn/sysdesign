@@ -7,12 +7,12 @@ from app.models.user import User
 from app.schemas.user import UserCreate, UserOut
 from app.services.user_service import UserService
 
-router = APIRouter(tags=["auth"])
+auth_router = APIRouter(tags=["auth"])
 
 
-@router.post("/signup", response_model=UserOut)
+@auth_router.post("/signup", response_model=UserOut)
 async def signup(
     body: UserCreate, user_service: UserService = Depends(get_user_service)
 ) -> User:
-    user = user_service.create_user(body)
+    user = await user_service.create_user(body)
     return user
