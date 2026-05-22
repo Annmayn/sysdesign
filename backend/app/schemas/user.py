@@ -1,4 +1,11 @@
+from enum import Enum, auto
+
 from pydantic import BaseModel, Field
+
+
+class UserRole(str, Enum):
+    ADMIN = auto()
+    EDITOR = auto()
 
 
 class UserCreate(BaseModel):

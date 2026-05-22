@@ -1,7 +1,12 @@
 from fastapi import Request, status
 from fastapi.responses import Response, JSONResponse
 
-from core.exceptions import EmailExistsException, EmailPasswordNotMatchException, NotFoundException
+from core.exceptions import (
+    EmailExistsException,
+    EmailPasswordNotMatchException,
+    NotFoundException,
+    UnauthorizedException,
+)
 
 
 def exception_handler(request: Request, exc: Exception) -> Response:
@@ -14,6 +19,11 @@ def exception_handler(request: Request, exc: Exception) -> Response:
         case NotFoundException():
             return JSONResponse(
                 status_code=status.HTTP_404_NOT_FOUND,
+                content={"error": f"{exc}"},
+            )
+        case UnauthorizedException():
+            return JSONResponse(
+                status_code=status.HTTP_401_UNAUTHORIZED,
                 content={"error": f"{exc}"},
             )
         case _:

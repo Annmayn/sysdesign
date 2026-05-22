@@ -7,10 +7,11 @@ from app.models.user import User
 from app.schemas.user import UserCreate, UserOut
 from app.services.user_service import UserService
 from core.dependencies import get_auth_service
+from core.security import get_current_user, cookie_scheme
 from schemas.auth import UserLogin
 from services.auth_service import AuthService
 
-auth_router = APIRouter(tags=["auth"])
+auth_router = APIRouter(tags=["Auth"])
 
 
 @auth_router.post("/signup", response_model=UserOut)
@@ -28,4 +29,13 @@ async def login(
     auth_service: AuthService = Depends(get_auth_service),
 ) -> dict[str, str]:
     res = await auth_service.login(body, response)
+    return res
+
+
+@auth_router.post("/logout")
+async def logout(
+    auth_service: AuthService = Depends(get_auth_service),
+    session_id: str = Depends(cookie_scheme),
+) -> dict[str, str]:
+    res = await auth_service.logout(session_id)
     return res
