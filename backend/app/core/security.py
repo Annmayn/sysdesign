@@ -22,7 +22,7 @@ async def get_current_user(
 
 
 async def get_optional_user(
-    session_id=Header(..., alias="session_id"),
+    session_id=Header(None, alias="session_id"),
     auth_service: AuthService = Depends(get_auth_service),
 ):
     if not session_id:

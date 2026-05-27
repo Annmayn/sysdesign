@@ -27,8 +27,13 @@ class ProductService(BaseDBService):
         )
         return await self.persist(product)
 
-    async def get_all_products(self, user: SessionUser) -> list[Product]:
+    async def get_my_products(self, user: SessionUser) -> list[Product]:
         result = await self._db.exec(select(Product).where(Product.user_id == user.id))
+        product: list[Product] = result.all()
+        return product
+
+    async def get_all_products(self, user: SessionUser | None) -> list[Product]:
+        result = await self._db.exec(select(Product))
         product: list[Product] = result.all()
         return product
 

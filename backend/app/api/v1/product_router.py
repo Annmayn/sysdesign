@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, Path
 from typing import Annotated
 
 from app.core.dependencies import get_product_service
-from core.security import get_current_user
+from core.security import get_current_user, get_optional_user
 from models.product import Product
 from schemas.auth import SessionUser
 from schemas.product import ProductCreate, ProductOut, ProductUpdate
@@ -14,9 +14,17 @@ product_router = APIRouter(tags=["Product"])
 
 
 @product_router.get("/", response_model=list[ProductOut])
-async def get_all_products(
+async def get_my_products(
     product_service: ProductService = Depends(get_product_service),
     current_user: SessionUser = Depends(get_current_user),
+) -> list[Product]:
+    product = await product_service.get_my_products(current_user)
+    return product
+
+@product_router.get("/all", response_model=list[ProductOut])
+async def get_all_products(
+    product_service: ProductService = Depends(get_product_service),
+    current_user: SessionUser | None = Depends(get_optional_user),
 ) -> list[Product]:
     product = await product_service.get_all_products(current_user)
     return product
