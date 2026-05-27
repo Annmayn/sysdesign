@@ -9,7 +9,7 @@ from core.exceptions import NotFoundException
 from core.pagination import LimitPaginationParams
 from models.product import Product
 from schemas.auth import SessionUser
-from schemas.product import ProductCreate, ProductUpdate
+from schemas.product import ProductCreate, ProductUpdate, ProductPagination
 from services import BaseDBService
 
 
@@ -29,11 +29,12 @@ class ProductService(BaseDBService):
         return await self.persist(product)
 
     async def get_my_products(
-        self, user: SessionUser, params: LimitPaginationParams
+        self, user: SessionUser, params: ProductPagination
     ) -> list[Product]:
         result = await self._db.exec(
             select(Product)
             .where(Product.user_id == user.id)
+            .order_by(params.order)
             .limit(params.limit)
             .offset(params.offset)
         )
@@ -41,10 +42,13 @@ class ProductService(BaseDBService):
         return product
 
     async def get_all_products(
-        self, user: SessionUser | None, params: LimitPaginationParams
+        self, user: SessionUser | None, params: ProductPagination
     ) -> list[Product]:
         result = await self._db.exec(
-            select(Product).limit(params.limit).offset(params.offset)
+            select(Product)
+            .order_by(params.order)
+            .limit(params.limit)
+            .offset(params.offset)
         )
         product: list[Product] = result.all()
         return product

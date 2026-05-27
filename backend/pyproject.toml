@@ -13,6 +13,7 @@ dependencies = [
     "pydantic>=2.13.4",
     "redis>=7.4.0",
     "sqlmodel>=0.0.38",
+    "uuid6>=2025.0.1",
 ]
 
 [dependency-groups]

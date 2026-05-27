@@ -1,14 +1,14 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class LimitPaginationParams(BaseModel):
-    page: int = 1
-    per_page: int = 2
+    page: int = Field(default=1, ge=1)
+    per_page: int = Field(default=2, ge=1)
 
     @property
     def limit(self):
-        return self.page * self.per_page
+        return self.per_page
 
     @property
     def offset(self):
-        return self.per_page
+        return (self.page-1) * self.per_page

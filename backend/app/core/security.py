@@ -6,6 +6,7 @@ from core.exceptions import NotFoundException, UnauthorizedException
 from schemas.auth import SessionUser
 from services.auth_service import AuthService
 
+# shows lock icon in swagger
 cookie_scheme = APIKeyCookie(name="session_id", auto_error=False)
 
 
@@ -22,7 +23,7 @@ async def get_current_user(
 
 
 async def get_optional_user(
-    session_id=Header(None, alias="session_id"),
+    session_id=Header(None, alias="session_id", include_in_schema=False),
     auth_service: AuthService = Depends(get_auth_service),
 ):
     if not session_id:
