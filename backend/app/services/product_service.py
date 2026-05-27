@@ -6,6 +6,7 @@ from sqlmodel import select, delete
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from core.exceptions import NotFoundException
+from core.pagination import LimitPaginationParams
 from models.product import Product
 from schemas.auth import SessionUser
 from schemas.product import ProductCreate, ProductUpdate
@@ -27,13 +28,24 @@ class ProductService(BaseDBService):
         )
         return await self.persist(product)
 
-    async def get_my_products(self, user: SessionUser) -> list[Product]:
-        result = await self._db.exec(select(Product).where(Product.user_id == user.id))
+    async def get_my_products(
+        self, user: SessionUser, params: LimitPaginationParams
+    ) -> list[Product]:
+        result = await self._db.exec(
+            select(Product)
+            .where(Product.user_id == user.id)
+            .limit(params.limit)
+            .offset(params.offset)
+        )
         product: list[Product] = result.all()
         return product
 
-    async def get_all_products(self, user: SessionUser | None) -> list[Product]:
-        result = await self._db.exec(select(Product))
+    async def get_all_products(
+        self, user: SessionUser | None, params: LimitPaginationParams
+    ) -> list[Product]:
+        result = await self._db.exec(
+            select(Product).limit(params.limit).offset(params.offset)
+        )
         product: list[Product] = result.all()
         return product
 
