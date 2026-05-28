@@ -1,16 +1,16 @@
 from __future__ import annotations
 
-from pygments.lexers import data
 from redis.asyncio import Redis
-from sqlmodel import select, delete
+from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from core.exceptions import NotFoundException
-from core.pagination import LimitPaginationParams
 from models.product import Product
 from schemas.auth import SessionUser
-from schemas.product import ProductCreate, ProductUpdate, ProductPagination
+from schemas.pagination import ProductPagination
+from schemas.product import ProductCreate, ProductUpdate
 from services import BaseDBService
+from utils.pagination_helper import build_sort_order
 
 
 class ProductService(BaseDBService):
@@ -31,10 +31,11 @@ class ProductService(BaseDBService):
     async def get_my_products(
         self, user: SessionUser, params: ProductPagination
     ) -> list[Product]:
+        order_by = build_sort_order(Product, order_by=params.order_by)
         result = await self._db.exec(
             select(Product)
             .where(Product.user_id == user.id)
-            .order_by(params.order)
+            .order_by(*order_by)
             .limit(params.limit)
             .offset(params.offset)
         )
@@ -44,9 +45,10 @@ class ProductService(BaseDBService):
     async def get_all_products(
         self, user: SessionUser | None, params: ProductPagination
     ) -> list[Product]:
+        order_by = build_sort_order(Product, order_by=params.order_by)
         result = await self._db.exec(
             select(Product)
-            .order_by(params.order)
+            .order_by(*order_by)
             .limit(params.limit)
             .offset(params.offset)
         )
@@ -59,7 +61,7 @@ class ProductService(BaseDBService):
         )
         product: Product | None = result.first()
         if not product:
-            raise NotFoundException(entity_type="Product", entity=str(data.id))
+            raise NotFoundException(entity_type="Product", entity=str(product_id))
         return product
 
     async def update_product(
@@ -84,4 +86,3 @@ class ProductService(BaseDBService):
         if not product:
             raise NotFoundException(entity_type="Product", entity=str(product_id))
         await self._db.delete(product)
-        await self._db.commit()

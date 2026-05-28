@@ -1,5 +1,7 @@
 from pydantic import BaseModel, Field
 
+from schemas.sort_order import ProductSortField
+
 
 class LimitPaginationParams(BaseModel):
     page: int = Field(default=1, ge=1)
@@ -11,4 +13,8 @@ class LimitPaginationParams(BaseModel):
 
     @property
     def offset(self):
-        return (self.page-1) * self.per_page
+        return (self.page - 1) * self.per_page
+
+
+class ProductPagination(LimitPaginationParams):
+    order_by: list[ProductSortField] = Field(default_factory=lambda: [ProductSortField.PRODUCT_UUID])
