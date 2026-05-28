@@ -1,13 +1,13 @@
 from __future__ import annotations
 
 from redis.asyncio import Redis
-from sqlmodel import select
+from sqlmodel import select, text
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from core.exceptions import NotFoundException
 from models.product import Product
 from schemas.auth import SessionUser
-from schemas.pagination import ProductPagination
+from schemas.filter import ProductFilter
 from schemas.product import ProductCreate, ProductUpdate
 from services import BaseDBService
 from utils.pagination_helper import build_sort_order
@@ -29,12 +29,13 @@ class ProductService(BaseDBService):
         return await self.persist(product)
 
     async def get_my_products(
-        self, user: SessionUser, params: ProductPagination
+        self, user: SessionUser, params: ProductFilter
     ) -> list[Product]:
+        where_filter = True if not params.name else text(f"name LIKE '%{params.name}%'")
         order_by = build_sort_order(Product, order_by=params.order_by)
         result = await self._db.exec(
             select(Product)
-            .where(Product.user_id == user.id)
+            .where(Product.user_id == user.id, where_filter)
             .order_by(*order_by)
             .limit(params.limit)
             .offset(params.offset)
@@ -43,11 +44,13 @@ class ProductService(BaseDBService):
         return product
 
     async def get_all_products(
-        self, user: SessionUser | None, params: ProductPagination
+        self, user: SessionUser | None, params: ProductFilter
     ) -> list[Product]:
         order_by = build_sort_order(Product, order_by=params.order_by)
+        where_filter = True if not params.name else text(f"name LIKE '%{params.name}%'")
         result = await self._db.exec(
             select(Product)
+            .where(where_filter)
             .order_by(*order_by)
             .limit(params.limit)
             .offset(params.offset)

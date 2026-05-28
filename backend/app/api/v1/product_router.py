@@ -7,7 +7,7 @@ from app.core.dependencies import get_product_service
 from core.security import get_current_user, get_optional_user
 from models.product import Product
 from schemas.auth import SessionUser
-from schemas.pagination import ProductPagination
+from schemas.filter import ProductFilter
 from schemas.product import ProductCreate, ProductOut, ProductUpdate
 from services.product_service import ProductService
 
@@ -16,7 +16,7 @@ product_router = APIRouter(tags=["Product"])
 
 @product_router.get("/", response_model=list[ProductOut])
 async def get_my_products(
-    params: Annotated[ProductPagination, Query()],
+    params: Annotated[ProductFilter, Query()],
     product_service: ProductService = Depends(get_product_service),
     current_user: SessionUser = Depends(get_current_user),
 ) -> list[Product]:
@@ -26,7 +26,7 @@ async def get_my_products(
 
 @product_router.get("/all", response_model=list[ProductOut])
 async def get_all_products(
-    params: Annotated[ProductPagination, Query()],
+    params: Annotated[ProductFilter, Query()],
     product_service: ProductService = Depends(get_product_service),
     current_user: SessionUser | None = Depends(get_optional_user),
 ) -> list[Product]:

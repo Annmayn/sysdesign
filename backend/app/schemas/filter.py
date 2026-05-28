@@ -16,5 +16,6 @@ class LimitPaginationParams(BaseModel):
         return (self.page - 1) * self.per_page
 
 
-class ProductPagination(LimitPaginationParams):
+class ProductFilter(LimitPaginationParams):
+    name: str | None = None
     order_by: list[ProductSortField] = Field(default_factory=lambda: [ProductSortField.PRODUCT_UUID])
