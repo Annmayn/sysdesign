@@ -1,4 +1,4 @@
-from typing import AsyncGenerator, TypeVar
+from typing import AsyncGenerator
 
 from redis.asyncio import Redis
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
@@ -28,3 +28,11 @@ async def get_db() -> AsyncGenerator[AsyncSession, None]:
 
 async def get_redis_db() -> Redis:
     return redis
+
+
+async def close_redis() -> None:
+    await redis.aclose()
+
+
+async def dispose_engine() -> None:
+    await engine.dispose()
