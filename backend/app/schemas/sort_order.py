@@ -12,3 +12,10 @@ class ProductSortField(StrEnum):
     NAME_DESC = "-name"
     PRICE_DESC = "-price"
     QUANTITY_DESC = "-quantity"
+
+class ReviewSortField(StrEnum):
+    RATING_ASC = "rating"
+    TIME_ASC = "created_at"
+
+    RATING_DESC = "-rating"
+    TIME_DESC = "-created_at"

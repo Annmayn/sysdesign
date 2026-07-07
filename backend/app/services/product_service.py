@@ -89,3 +89,14 @@ class ProductService(BaseDBService):
         if not product:
             raise NotFoundException(entity_type="Product", entity=str(product_id))
         await self._db.delete(product)
+
+    async def ensure_product_is_public(
+        self, product_id: int
+    ):
+        product_res = await self._db.exec(
+            select(Product).where(Product.id == product_id)
+        )
+        product = product_res.first()
+        return product is not None
+
+
