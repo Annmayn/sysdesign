@@ -1,10 +1,10 @@
 from fastapi import Request, Depends, Header
 from fastapi.security import APIKeyCookie
 
-from core.dependencies import get_auth_service
-from core.exceptions import NotFoundException, UnauthorizedException
-from schemas.auth import SessionUser
-from services.auth_service import AuthService
+from app.core.dependencies import get_auth_service
+from app.core.exceptions import NotFoundException, UnauthorizedException
+from app.schemas.auth import SessionUser
+from app.services.auth_service import AuthService
 
 # shows lock icon in swagger
 cookie_scheme = APIKeyCookie(name="session_id", auto_error=False)

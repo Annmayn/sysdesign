@@ -4,15 +4,15 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Path, Query
 
-from core.dependencies import get_review_service
-from core.security import get_current_user, get_optional_user
-from models.product import Product
-from models.review import Review
-from schemas.auth import SessionUser
-from schemas.filter import ReviewFilter
-from schemas.product import ProductOut
-from schemas.review import ReviewOut, ReviewCreate, ReviewUpdate
-from services.review_service import ReviewService
+from app.core.dependencies import get_review_service
+from app.core.security import get_current_user, get_optional_user
+from app.models.product import Product
+from app.models.review import Review
+from app.schemas.auth import SessionUser
+from app.schemas.filter import ReviewFilter
+from app.schemas.product import ProductOut
+from app.schemas.review import ReviewOut, ReviewCreate, ReviewUpdate
+from app.services.review_service import ReviewService
 
 review_router = APIRouter(tags=["Review"])
 

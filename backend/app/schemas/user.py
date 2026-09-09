@@ -19,3 +19,6 @@ class UserOut(BaseModel):
     username: str
     name: str
     email: str
+
+class ReviewUserOut(BaseModel):
+    name: str

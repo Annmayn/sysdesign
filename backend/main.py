@@ -4,7 +4,7 @@ from fastapi import FastAPI
 
 from app.api.router import router
 from app.core.database import close_redis, dispose_engine
-from core.exception_handlers import exception_handler
+from app.core.exception_handlers import exception_handler
 
 
 @asynccontextmanager

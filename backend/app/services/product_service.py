@@ -4,13 +4,13 @@ from redis.asyncio import Redis
 from sqlmodel import select, text
 from sqlmodel.ext.asyncio.session import AsyncSession
 
-from core.exceptions import NotFoundException
-from models.product import Product
-from schemas.auth import SessionUser
-from schemas.filter import ProductFilter
-from schemas.product import ProductCreate, ProductUpdate
-from services import BaseDBService
-from utils.pagination_helper import build_sort_order
+from app.core.exceptions import NotFoundException
+from app.models.product import Product
+from app.schemas.auth import SessionUser
+from app.schemas.filter import ProductFilter
+from app.schemas.product import ProductCreate, ProductUpdate
+from app.services import BaseDBService
+from app.utils.pagination_helper import build_sort_order
 
 
 class ProductService(BaseDBService):

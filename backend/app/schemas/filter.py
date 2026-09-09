@@ -1,6 +1,6 @@
 from pydantic import BaseModel, Field
 
-from schemas.sort_order import ProductSortField, ReviewSortField
+from app.schemas.sort_order import ProductSortField, ReviewSortField
 
 class LimitPaginationParams(BaseModel):
     page: int = Field(default=1, ge=1)

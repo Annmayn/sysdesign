@@ -7,8 +7,8 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 from app.models.user import User
 from app.schemas.user import UserCreate
 from app.services.auth_service import AuthService
-from core.exceptions import EmailExistsException
-from services import BaseDBService
+from app.core.exceptions import EmailExistsException
+from app.services import BaseDBService
 
 
 class UserService(BaseDBService):

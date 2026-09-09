@@ -7,9 +7,9 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 from app.core.database import get_db
 from app.services.auth_service import PasswordHash, AuthService
 from app.services.user_service import UserService
-from core.database import get_redis_db
-from services.product_service import ProductService
-from services.review_service import ReviewService
+from app.core.database import get_redis_db
+from app.services.product_service import ProductService
+from app.services.review_service import ReviewService
 
 
 def get_auth_service(

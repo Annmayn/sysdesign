@@ -1,7 +1,7 @@
 from fastapi import Request, status
 from fastapi.responses import Response, JSONResponse
 
-from core.exceptions import (
+from app.core.exceptions import (
     EmailExistsException,
     EmailPasswordNotMatchException,
     NotFoundException,

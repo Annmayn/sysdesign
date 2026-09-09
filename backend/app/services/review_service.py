@@ -4,15 +4,17 @@ from redis.asyncio import Redis
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
-from core.exceptions import NotFoundException
-from models.product import Product
-from models.review import Review
-from schemas.auth import SessionUser
-from schemas.filter import ReviewFilter
-from schemas.review import ReviewCreate, ReviewUpdate
-from services import BaseDBService
-from services.product_service import ProductService
-from utils.pagination_helper import build_sort_order
+from app.core.exceptions import NotFoundException
+from app.models.product import Product
+from app.models.review import Review
+from app.models.user import User
+from app.schemas.auth import SessionUser
+from app.schemas.filter import ReviewFilter
+from app.schemas.review import ReviewCreate, ReviewUpdate, ReviewOut
+from app.schemas.user import ReviewUserOut
+from app.services import BaseDBService
+from app.services.product_service import ProductService
+from app.utils.pagination_helper import build_sort_order
 
 
 class ReviewService(BaseDBService):
@@ -55,16 +57,26 @@ class ReviewService(BaseDBService):
 
     async def get_all_reviews(
         self, user: SessionUser | None, product_id: int, params: ReviewFilter
-    ) -> list[Review]:
+    ) -> list[ReviewOut]:
         order_by = build_sort_order(Review, order_by=params.order_by)
         result = await self._db.exec(
-            select(Review)
+            select(Review, User)
+            .join(User)
             .where(Review.product_id == product_id)
             .order_by(*order_by)
             .limit(params.limit)
             .offset(params.offset)
         )
-        reviews: list[Review] = result.all()
+        reviews: list[ReviewOut] = []
+        for review, reviewing_user in result.all():
+            reviews.append(
+                ReviewOut(
+                    id=review.id,
+                    rating=review.rating,
+                    review=review.review,
+                    reviewer=ReviewUserOut(name=reviewing_user.name),
+                )
+            )
         return reviews
 
     async def get_review(self, user: SessionUser, review_id: int) -> Review:

@@ -6,10 +6,10 @@ from app.core.dependencies import get_user_service
 from app.models.user import User
 from app.schemas.user import UserCreate, UserOut
 from app.services.user_service import UserService
-from core.dependencies import get_auth_service
-from core.security import get_current_user, cookie_scheme
-from schemas.auth import UserLogin
-from services.auth_service import AuthService
+from app.core.dependencies import get_auth_service
+from app.core.security import get_current_user, cookie_scheme
+from app.schemas.auth import UserLogin
+from app.services.auth_service import AuthService
 
 auth_router = APIRouter(tags=["Auth"])
 

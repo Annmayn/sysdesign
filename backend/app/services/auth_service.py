@@ -11,8 +11,8 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 from app.models.user import User
 from app.schemas.auth import UserLogin
 from app.services import BaseDBService
-from core.exceptions import EmailPasswordNotMatchException, NotFoundException
-from schemas.auth import SessionUser
+from app.core.exceptions import EmailPasswordNotMatchException, NotFoundException
+from app.schemas.auth import SessionUser
 
 password_hash = PasswordHash((BcryptHasher(),))
 

@@ -4,12 +4,12 @@ from fastapi import APIRouter, Depends, Path, Query
 from typing import Annotated
 
 from app.core.dependencies import get_product_service
-from core.security import get_current_user, get_optional_user
-from models.product import Product
-from schemas.auth import SessionUser
-from schemas.filter import ProductFilter
-from schemas.product import ProductCreate, ProductOut, ProductUpdate
-from services.product_service import ProductService
+from app.core.security import get_current_user, get_optional_user
+from app.models.product import Product
+from app.schemas.auth import SessionUser
+from app.schemas.filter import ProductFilter
+from app.schemas.product import ProductCreate, ProductOut, ProductUpdate
+from app.services.product_service import ProductService
 
 product_router = APIRouter(tags=["Product"])
 
