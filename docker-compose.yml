@@ -32,6 +32,29 @@ services:
       timeout: 3s
       retries: 5
 
+  elasticsearch:
+    build: ./docker/elasticsearch
+    env_file: .env
+    environment:
+      # Tiny heap for local; container must still fit Lucene off-heap
+      ES_JAVA_OPTS: "-Xms128m -Xmx128m"
+    ports:
+      - "${ELASTICSEARCH_PORT}:9200"
+    volumes:
+      - esdata:/usr/share/elasticsearch/data
+    mem_limit: 320m
+    cpus: 0.25
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "curl -fsS http://localhost:9200/_cluster/health || exit 1",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 40s
+
   backend:
     build:
       context: ./backend
@@ -54,6 +77,7 @@ services:
       # Reach sibling services on the compose network
       PSQL_HOST: postgres
       REDIS_HOST: redis
+      ELASTICSEARCH_HOST: elasticsearch
       PYTHONPATH: /backend
       PATH: /backend/.venv/bin:/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
       # Bind mounts on macOS/Colima often miss inotify; poll instead
@@ -69,7 +93,10 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+      elasticsearch:
+        condition: service_healthy
 
 volumes:
   pgdata:
+  esdata:
   backend_venv:

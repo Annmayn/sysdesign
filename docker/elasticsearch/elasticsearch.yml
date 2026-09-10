@@ -1,0 +1,25 @@
+# Minimal-resource Elasticsearch (dev / local)
+cluster.name: sysdesign
+network.host: 0.0.0.0
+http.port: 9200
+
+# Single-node; no cluster discovery overhead
+discovery.type: single-node
+
+# Disable unused features to shrink footprint
+xpack.security.enabled: false
+xpack.security.http.ssl.enabled: false
+xpack.ml.enabled: false
+xpack.monitoring.collection.enabled: false
+xpack.watcher.enabled: false
+xpack.graph.enabled: false
+xpack.profiling.enabled: false
+ingest.geoip.downloader.enabled: false
+
+# Smaller caches / buffers
+indices.memory.index_buffer_size: 5%
+indices.queries.cache.size: 5%
+indices.fielddata.cache.size: 10%
+
+# Quiet logging
+logger.level: warn
