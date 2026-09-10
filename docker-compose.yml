@@ -1,0 +1,75 @@
+services:
+  postgres:
+    build: ./docker/postgres
+    env_file: .env
+    environment:
+      POSTGRES_USER: ${PSQL_USER}
+      POSTGRES_PASSWORD: ${PSQL_PASSWORD}
+      POSTGRES_DB: ${PSQL_DB}
+    ports:
+      - "${PSQL_PORT}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    # Keep the container itself small
+    mem_limit: 256m
+    cpus: 0.5
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  redis:
+    build: ./docker/redis
+    env_file: .env
+    ports:
+      - "${REDIS_PORT}:6379"
+    mem_limit: 96m
+    cpus: 0.25
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: ../docker/backend/Dockerfile
+    working_dir: /backend
+    command:
+      [
+        "uvicorn",
+        "main:app",
+        "--host",
+        "0.0.0.0",
+        "--port",
+        "8000",
+        "--reload",
+        "--reload-dir",
+        "/backend",
+      ]
+    env_file: .env
+    environment:
+      # Reach sibling services on the compose network
+      PSQL_HOST: postgres
+      REDIS_HOST: redis
+      PYTHONPATH: /backend
+      PATH: /backend/.venv/bin:/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+      # Bind mounts on macOS/Colima often miss inotify; poll instead
+      WATCHFILES_FORCE_POLLING: "true"
+    ports:
+      - "${APP_PORT}:8000"
+    volumes:
+      - ./backend:/backend
+      # Keep the Linux .venv from the image; don't use the host macOS one
+      - backend_venv:/backend/.venv
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  backend_venv:
