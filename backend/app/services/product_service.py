@@ -4,8 +4,13 @@ from redis.asyncio import Redis
 from sqlmodel import select, text
 from sqlmodel.ext.asyncio.session import AsyncSession
 
-from app.core.exceptions import NotFoundException, AlreadyExistsException
+from app.core.exceptions import (
+    NotFoundException,
+    AlreadyExistsException,
+    UnauthorizedException,
+)
 from app.models.product import Product
+from app.models.review import Review
 from app.schemas.auth import SessionUser
 from app.schemas.filter import ProductFilter
 from app.schemas.product import ProductCreate, ProductUpdate
@@ -58,7 +63,16 @@ class ProductService(BaseDBService):
         product: list[Product] = result.all()
         return product
 
-    async def get_product_details(self, user: SessionUser, product_id: int) -> Product:
+    async def get_product_details(self, product_id: int) -> Product:
+        result = await self._db.exec(
+            select(Product).where(Product.id == product_id)
+        )
+        product: Product | None = result.first()
+        if not product:
+            raise NotFoundException(entity_type="Product", entity=str(product_id))
+        return product
+
+    async def get_my_product_details(self, user: SessionUser, product_id: int) -> Product:
         result = await self._db.exec(
             select(Product).where(Product.id == product_id, Product.user_id == user.id)
         )
@@ -99,10 +113,18 @@ class ProductService(BaseDBService):
             raise NotFoundException(entity_type="Product", entity=str(product_id))
 
     async def ensure_user_has_not_reviewed_product(self, user_id: int, product_id: int):
-        product_res = await self._db.exec(
-            select(Product).where(Product.user_id == user_id, Product.id == product_id)
+        review_res = await self._db.exec(
+            select(Review).where(
+                Review.reviewer_id == user_id, Review.product_id == product_id
+            )
         )
-        if product_res is not None:
+        review = review_res.first()
+        if review is not None:
             raise AlreadyExistsException(
                 entity_type="Product review", entity=str(product_id)
             )
+
+    async def ensure_user_does_not_own_product(self, user: SessionUser, product_id: int):
+        product = await self.get_product_details(product_id)
+        if product.user_id == user.id:
+            raise UnauthorizedException()

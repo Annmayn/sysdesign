@@ -50,7 +50,7 @@ async def get_product(
     product_service: ProductService = Depends(get_product_service),
     current_user: SessionUser = Depends(get_current_user),
 ) -> Product:
-    product = await product_service.get_product_details(current_user, product_id)
+    product = await product_service.get_my_product_details(current_user, product_id)
     return product
 
 

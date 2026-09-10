@@ -34,6 +34,7 @@ class ReviewService(BaseDBService):
         await self.product_service.ensure_user_has_not_reviewed_product(
             user.id, product_id
         )
+        await self.product_service.ensure_user_does_not_own_product(user, product_id)
 
         review = Review(
             product_id=product_id,

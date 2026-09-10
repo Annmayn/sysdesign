@@ -7,7 +7,7 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 from app.models.user import User
 from app.schemas.user import UserCreate
 from app.services.auth_service import AuthService
-from app.core.exceptions import EmailExistsException
+from app.core.exceptions import UserAlreadyExistsException
 from app.services import BaseDBService
 
 
@@ -25,7 +25,7 @@ class UserService(BaseDBService):
 
     async def create_user(self, user: UserCreate) -> User:
         if await self._is_email_exists(user.email):
-            raise EmailExistsException(email=user.email)
+            raise UserAlreadyExistsException()
         hashed_pwd = self.auth_service.get_hashed_pwd(user.password)
         user = User(
             name=user.name,

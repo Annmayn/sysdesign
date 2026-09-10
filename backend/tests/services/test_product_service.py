@@ -65,7 +65,7 @@ async def test_get_product_details_raises_when_missing():
 
     user = SessionUser(id=7, email="e@example.com")
     with pytest.raises(NotFoundException):
-        await product_service.get_product_details(user, 123)
+        await product_service.get_my_product_details(user, 123)
 
 
 @pytest.mark.asyncio
@@ -76,7 +76,7 @@ async def test_get_product_details_returns_product_when_found():
     product_service = ProductService(session=session, redis_session=FakeRedis())
 
     user = SessionUser(id=7, email="e@example.com")
-    res = await product_service.get_product_details(user, 1)
+    res = await product_service.get_my_product_details(user, 1)
     assert res is prod
 
 

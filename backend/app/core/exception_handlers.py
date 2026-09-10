@@ -2,7 +2,7 @@ from fastapi import Request, status
 from fastapi.responses import Response, JSONResponse
 
 from app.core.exceptions import (
-    EmailExistsException,
+    UserAlreadyExistsException,
     EmailPasswordNotMatchException,
     NotFoundException,
     UnauthorizedException,
@@ -11,7 +11,7 @@ from app.core.exceptions import (
 
 def exception_handler(request: Request, exc: Exception) -> Response:
     match exc:
-        case EmailExistsException() | EmailPasswordNotMatchException():
+        case UserAlreadyExistsException() | EmailPasswordNotMatchException():
             return JSONResponse(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 content={"error": f"{exc}"},

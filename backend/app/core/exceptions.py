@@ -1,19 +1,19 @@
 from fastapi import HTTPException
 
 
-class EmailExistsException(Exception):
-    def __init__(self, email: str) -> None:
-        self.detail = f"{email} already exists"
+class UserAlreadyExistsException(HTTPException):
+    def __init__(self) -> None:
+        self.detail = "User already exists"
         self.status_code = 400
 
 
-class EmailPasswordNotMatchException(Exception):
+class EmailPasswordNotMatchException(HTTPException):
     def __init__(self) -> None:
         self.detail = "Email and password does not match"
         self.status_code = 400
 
 
-class NotFoundException(Exception):
+class NotFoundException(HTTPException):
     def __init__(self, entity_type: str, entity: str) -> None:
         self.detail = f"{entity_type} {entity} not found"
         self.status_code = 404
