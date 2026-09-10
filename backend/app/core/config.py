@@ -1,21 +1,27 @@
 from typing import Literal
 
 from pydantic import PostgresDsn, computed_field
-from pydantic_settings import BaseSettings
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=(".env", "../.env"),
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
+
     # Postgres
-    ENV: Literal["development", "testing", "production"] = "development"
-    PSQL_USER: str = "sysd"
-    PSQL_PASSWORD: str = "sysd"
-    PSQL_DB: str = "sysdesign"
-    PSQL_HOST: str = "127.0.0.1"
-    PSQL_PORT: int = 5432
+    ENV: Literal["development", "testing", "production"]
+    PSQL_USER: str
+    PSQL_PASSWORD: str
+    PSQL_DB: str
+    PSQL_HOST: str
+    PSQL_PORT: int
 
     # Redis
-    REDIS_HOST: str = "127.0.0.1"
-    REDIS_PORT: int = 6379
+    REDIS_HOST: str
+    REDIS_PORT: int
 
     @computed_field
     @property
@@ -26,7 +32,7 @@ class Settings(BaseSettings):
             password=self.PSQL_PASSWORD,
             host=self.PSQL_HOST,
             port=self.PSQL_PORT,
-            path=self.PSQL_DB
+            path=self.PSQL_DB,
         )
 
 
