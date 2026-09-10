@@ -40,7 +40,6 @@ class AuthService(BaseDBService):
     async def get_user_from_session_id(self, session_id: str) -> SessionUser | None:
         data = await self._redis.get(f"session:{session_id}")
         if data is not None:
-            print(f"{data}")
             return SessionUser.model_validate_json(data)
         return None
 
@@ -52,7 +51,7 @@ class AuthService(BaseDBService):
 
     async def login(self, body: UserLogin, response: Response):
         result = await self._db.exec(select(User).where(User.email == body.email))
-        user = result.one()
+        user = result.first()
         if user is None or not self.verify_pwd(body.password, user.pwd_hash):
             raise EmailPasswordNotMatchException()
         session_id = await self._save_session_data(user=user)
