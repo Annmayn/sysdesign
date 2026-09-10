@@ -4,7 +4,7 @@ from redis.asyncio import Redis
 from sqlmodel import select, text
 from sqlmodel.ext.asyncio.session import AsyncSession
 
-from app.core.exceptions import NotFoundException
+from app.core.exceptions import NotFoundException, AlreadyExistsException
 from app.models.product import Product
 from app.schemas.auth import SessionUser
 from app.schemas.filter import ProductFilter
@@ -90,13 +90,19 @@ class ProductService(BaseDBService):
             raise NotFoundException(entity_type="Product", entity=str(product_id))
         await self._db.delete(product)
 
-    async def ensure_product_is_public(
-        self, product_id: int
-    ):
+    async def ensure_product_is_public(self, product_id: int):
         product_res = await self._db.exec(
             select(Product).where(Product.id == product_id)
         )
         product = product_res.first()
-        return product is not None
+        if product is None:
+            raise NotFoundException(entity_type="Product", entity=str(product_id))
 
-
+    async def ensure_user_has_not_reviewed_product(self, user_id: int, product_id: int):
+        product_res = await self._db.exec(
+            select(Product).where(Product.user_id == user_id, Product.id == product_id)
+        )
+        if product_res is not None:
+            raise AlreadyExistsException(
+                entity_type="Product review", entity=str(product_id)
+            )

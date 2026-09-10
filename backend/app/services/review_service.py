@@ -4,7 +4,7 @@ from redis.asyncio import Redis
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
-from app.core.exceptions import NotFoundException
+from app.core.exceptions import NotFoundException, AlreadyExistsException
 from app.models.product import Product
 from app.models.review import Review
 from app.models.user import User
@@ -30,8 +30,10 @@ class ReviewService(BaseDBService):
     async def create_review(
         self, user: SessionUser, product_id: int, review: ReviewCreate
     ) -> Review:
-        if not await self.product_service.ensure_product_is_public(product_id):
-            raise NotFoundException(entity_type="Product", entity=str(product_id))
+        await self.product_service.ensure_product_is_public(product_id)
+        await self.product_service.ensure_user_has_not_reviewed_product(
+            user.id, product_id
+        )
 
         review = Review(
             product_id=product_id,
@@ -43,7 +45,7 @@ class ReviewService(BaseDBService):
 
     async def get_my_reviews(
         self, user: SessionUser, params: ReviewFilter
-    ) -> list[Review]:
+    ) -> list[ReviewOut]:
         order_by = build_sort_order(Review, order_by=params.order_by)
         result = await self._db.exec(
             select(Review)
@@ -52,7 +54,12 @@ class ReviewService(BaseDBService):
             .limit(params.limit)
             .offset(params.offset)
         )
-        reviews: list[Review] = result.all()
+        reviews: list[ReviewOut] = []
+        for review in result.all():
+            reviews.append(
+                ReviewOut(id=review.id, rating=review.rating, review=review.review)
+            )
+
         return reviews
 
     async def get_all_reviews(
@@ -79,30 +86,25 @@ class ReviewService(BaseDBService):
             )
         return reviews
 
-    async def get_review(self, user: SessionUser, review_id: int) -> Review:
-        result = await self._db.exec(
-            select(Review).where(Review.id == review_id, Review.reviewer_id == user.id)
-        )
-        review: Review | None = result.first()
-        return review
-
     async def update_review(
-        self, user: SessionUser, review_id: int, data: ReviewUpdate
-    ) -> Product:
+        self, user: SessionUser, product_id: int, data: ReviewUpdate
+    ) -> ReviewOut:
         result = await self._db.exec(
-            select(Review).where(Review.id == review_id, Review.reviewer_id == user.id)
+            select(Review).where(
+                Review.product_id == product_id, Review.reviewer_id == user.id
+            )
         )
         review: Review | None = result.first()
         if not review:
-            raise NotFoundException(entity_type="Review", entity=str(review_id))
+            raise NotFoundException(entity_type="Review", entity=str(product_id))
         updated_review_data = data.model_dump(exclude_unset=True)
         review.sqlmodel_update(updated_review_data)
         res = await self.persist(review)
-        return res
+        return ReviewOut(id=res.id, rating=res.rating, review=res.review)
 
     async def delete_review(self, user: SessionUser, review_id: int):
         result = await self._db.exec(
-            select(Review).where(Review.id == review_id, Product.reviewer_id == user.id)
+            select(Review).where(Review.id == review_id, Product.user_id == user.id)
         )
         review: Review | None = result.first()
         if not review:
