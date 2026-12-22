@@ -67,17 +67,12 @@ services:
       dockerfile: ../docker/backend/Dockerfile
     working_dir: /backend
     command:
-      [
-        "uvicorn",
-        "main:app",
-        "--host",
-        "0.0.0.0",
-        "--port",
-        "8000",
-        "--reload",
-        "--reload-dir",
-        "/backend",
-      ]
+      - sh
+      - -c
+      - >-
+        alembic upgrade head &&
+        exec uvicorn main:app --host 0.0.0.0 --port 8000
+        --reload --reload-dir /backend
     env_file: .env
     environment:
       # Reach sibling services on the compose network
