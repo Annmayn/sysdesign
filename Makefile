@@ -1,21 +1,23 @@
 COMPOSE ?= docker-compose
 BACKEND ?= backend
+# Compose profiles to start: basic, messaging, search (comma-separated)
+PROFILE ?= basic
 
 .PHONY: help start start-build stop restart-backend migrate migration logs
 
 help: ## Show available targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-18s %s\n", $$1, $$2}'
 
-start: ## Start all servers, then tail backend logs
-	$(COMPOSE) up -d
+start: ## Start servers for PROFILE (default basic), then tail backend logs
+	COMPOSE_PROFILES=$(PROFILE) $(COMPOSE) up -d
 	$(MAKE) logs
 
-start-build: ## Rebuild images, start servers, then tail backend logs
-	$(COMPOSE) up -d --build
+start-build: ## Rebuild images, start servers for PROFILE, then tail backend logs
+	COMPOSE_PROFILES=$(PROFILE) $(COMPOSE) up -d --build
 	$(MAKE) logs
 
 stop: ## Stop all servers
-	$(COMPOSE) down
+	$(COMPOSE) --profile '*' down
 
 restart-backend: ## Restart the backend service
 	$(COMPOSE) restart $(BACKEND)
