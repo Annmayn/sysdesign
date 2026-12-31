@@ -8,7 +8,7 @@ services:
       POSTGRES_PASSWORD: ${PSQL_PASSWORD}
       POSTGRES_DB: ${PSQL_DB}
     ports:
-      - "${PSQL_PORT}:5432"
+      - "127.0.0.1:${PSQL_PORT}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     # Keep the container itself small
@@ -25,7 +25,7 @@ services:
     build: ./docker/redis
     env_file: .env
     ports:
-      - "${REDIS_PORT}:6379"
+      - "127.0.0.1:${REDIS_PORT}:6379"
     mem_limit: 96m
     cpus: 0.25
     healthcheck:
@@ -44,7 +44,7 @@ services:
       ES_JAVA_OPTS: "-Xms256m -Xmx256m"
       AWS_EC2_METADATA_DISABLED: "true"
     ports:
-      - "${ELASTICSEARCH_PORT}:9200"
+      - "127.0.0.1:${ELASTICSEARCH_PORT}:9200"
     volumes:
       - esdata:/usr/share/elasticsearch/data
     mem_limit: 768m
@@ -121,7 +121,7 @@ services:
       KAFKA_NUM_PARTITIONS: 1
       KAFKA_HEAP_OPTS: "-Xms256m -Xmx256m"
     ports:
-      - "${KAFKA_PORT:-9092}:9092"
+      - "127.0.0.1:${KAFKA_PORT:-9092}:9092"
     # No volume: topics are throwaway in local dev and the image runs as a
     # non-root user, so a fresh named volume would be root-owned.
     mem_limit: 640m
